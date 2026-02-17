@@ -1,0 +1,7 @@
+.vercel
+/node_modules
+/.next
+.env
+bot.js*
+.vercelignore*
+node_modules/*

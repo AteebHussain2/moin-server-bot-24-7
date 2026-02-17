@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FalanaG - Minecraft Bot</title>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@300;400;700&display=swap");
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Roboto", sans-serif;
+            background: linear-gradient(135deg,
+                    #1a1a2e 0%,
+                    #16213e 50%,
+                    #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Minecraft-style header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .minecraft-title {
+            font-family: "Press Start 2P", cursive;
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow:
+                4px 4px 0 #3f3f3f,
+                8px 8px 0 #2a2a2a;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            background: rgba(255, 255, 255, 0.1);
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Status card */
+        .status-card {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border: 2px solid #4a4a4a;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 30px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-card::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.03),
+                    transparent);
+            transform: rotate(45deg);
+            animation: shine 6s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) rotate(45deg);
+            }
+
+            100% {
+                transform: translateX(100%) rotate(45deg);
+            }
+        }
+
+        .bot-avatar {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #44aa44, #2d862d);
+            border-radius: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            border: 4px solid #fff;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .bot-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bot-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #44aa44;
+            text-shadow: 2px 2px 0 #1a5a1a;
+        }
+
+        .server-details {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .detail-item i {
+            margin-right: 5px;
+            color: #44aa44;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: #44aa44;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Main content grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            transition:
+                transform 0.3s ease,
+                box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            border-color: #44aa44;
+        }
+
+        .card h2 {
+            font-family: "Press Start 2P", cursive;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #44aa44;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .feature-list li::before {
+            content: "▶";
+            color: #44aa44;
+            position: absolute;
+            left: 0;
+            font-size: 0.8rem;
+        }
+
+        /* Movement area visualization */
+        .movement-area {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            width: 100%;
+            max-width: 200px;
+        }
+
+        .grid-cell {
+            aspect-ratio: 1;
+            background: #3a3a3a;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .grid-cell.active {
+            background: #44aa44;
+            animation: cellPulse 1s ease-in-out infinite;
+        }
+
+        .grid-cell:nth-child(13) {
+            background: #ffaa00;
+            box-shadow: 0 0 20px #ffaa00;
+        }
+
+        @keyframes cellPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Chat commands */
+        .command-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .command-table tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .command-table td {
+            padding: 12px 5px;
+        }
+
+        .command-table td:first-child {
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.7rem;
+            color: #44aa44;
+            width: 30%;
+        }
+
+        .command-table td:last-child {
+            color: #ccc;
+        }
+
+        /* Stats section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #44aa44;
+            font-family: "Press Start 2P", cursive;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+
+        .footer a {
+            color: #44aa44;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .minecraft-title {
+                font-size: 1.5rem;
+            }
+
+            .status-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .bot-avatar {
+                margin: 0 auto;
+            }
+
+            .server-details {
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="minecraft-title">§lFalanaG§r</h1>
+            <div class="subtitle">24/7 Minecraft Bot for Aternos</div>
+        </div>
+
+        <!-- Status Card -->
+        <div class="status-card">
+            <div class="bot-avatar">🤖</div>
+            <div class="bot-info">
+                <div class="bot-name">FalanaG</div>
+                <div class="server-details">
+                    <span class="detail-item"><i>🌐</i> Tandooori_Gamer.aternos.me</span>
+                    <span class="detail-item"><i>🔌</i> Port: 41020</span>
+                    <span class="detail-item"><i>🎮</i> Version: 1.21.4</span>
+                </div>
+                <div>
+                    <span class="status-badge">🟢 ONLINE 24/7</span>
+                </div>
+                <p style="color: #ccc; margin-top: 10px">
+                    <i>Keeping your Aternos server alive with 5x5 movement
+                        pattern!</i>
+                </p>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- How it works -->
+            <div class="card">
+                <h2>⚙️ How It Works</h2>
+                <ul class="feature-list">
+                    <li>
+                        <strong>Connects</strong> to your Aternos server
+                        automatically
+                    </li>
+                    <li>
+                        <strong>Moves</strong> in a 5x5x5 block area every 5
+                        seconds
+                    </li>
+                    <li>
+                        <strong>Anti-AFK:</strong> Looks around, jumps, and
+                        changes directions
+                    </li>
+                    <li>
+                        <strong>Auto-reconnect:</strong> Rejoins if
+                        disconnected
+                    </li>
+                    <li>
+                        <strong>Health monitoring:</strong> Reports health
+                        every 30 seconds
+                    </li>
+                    <li>
+                        <strong>Chat interaction:</strong> Responds to
+                        players
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Movement Visualization -->
+            <div class="card">
+                <h2>🗺️ Movement Area (5x5)</h2>
+                <div class="movement-area">
+                    <div class="grid">
+                        <!-- Generate 5x5 grid -->
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell active"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                    </div>
+                </div>
+                <p style="
+                            text-align: center;
+                            margin-top: 15px;
+                            color: #888;
+                        ">
+                    <span style="
+                                display: inline-block;
+                                width: 12px;
+                                height: 12px;
+                                background: #44aa44;
+                                border-radius: 2px;
+                                margin-right: 5px;
+                            "></span>
+                    Current position (random)
+                    <br />
+                    <span style="
+                                display: inline-block;
+                                width: 12px;
+                                height: 12px;
+                                background: #ffaa00;
+                                border-radius: 2px;
+                                margin-right: 5px;
+                            "></span>
+                    Center point (spawn)
+                </p>
+            </div>
+
+            <!-- Chat Commands -->
+            <div class="card">
+                <h2>💬 Chat Commands</h2>
+                <table class="command-table">
+                    <tr>
+                        <td>!help</td>
+                        <td>Shows all available commands</td>
+                    </tr>
+                    <tr>
+                        <td>!pos</td>
+                        <td>Tells current coordinates</td>
+                    </tr>
+                    <tr>
+                        <td>!stop</td>
+                        <td>Stops the bot from moving</td>
+                    </tr>
+                    <tr>
+                        <td>!start</td>
+                        <td>Starts movement again</td>
+                    </tr>
+                    <tr>
+                        <td>hello bot</td>
+                        <td>Bot will greet you</td>
+                    </tr>
+                    <tr>
+                        <td>how are you</td>
+                        <td>Bot responds with status</td>
+                    </tr>
+                </table>
+                <p style="
+                            margin-top: 15px;
+                            color: #44aa44;
+                            font-size: 0.9rem;
+                        ">
+                    <i>💡 The bot responds to anyone who talks in chat!</i>
+                </p>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="card" style="margin-top: 20px">
+            <h2>📊 Bot Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">5x5</div>
+                    <div class="stat-label">Movement Area</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">5s</div>
+                    <div class="stat-label">Move Interval</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">🎮</div>
+                    <div class="stat-label">Active Player</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Details -->
+        <div class="content-grid" style="margin-top: 25px">
+            <div class="card">
+                <h2>🔧 Technical Details</h2>
+                <ul class="feature-list">
+                    <li><strong>Library:</strong> Mineflayer (Node.js)</li>
+                    <li>
+                        <strong>Hosting:</strong> Replit with UptimeRobot
+                    </li>
+                    <li>
+                        <strong>Auto-reconnect:</strong> Up to 20 attempts
+                    </li>
+                    <li>
+                        <strong>Movement:</strong> Randomized 5x5 pattern
+                    </li>
+                    <li>
+                        <strong>Anti-detection:</strong> Random jumps and
+                        looks
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>⚠️ Important Notes</h2>
+                <ul class="feature-list">
+                    <li>
+                        <strong>Requires:</strong> Aternos "Online Mode =
+                        OFF"
+                    </li>
+                    <li>
+                        <strong>Safe room:</strong> Build a bedrock
+                        enclosure
+                    </li>
+                    <li>
+                        <strong>Creative mode:</strong> Recommended to
+                        prevent deaths
+                    </li>
+                    <li>
+                        <strong>For learning:</strong> Educational purposes
+                        only
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                🤖 FalanaG - Keeping Tandooori_Gamer alive 24/7 | Minecraft
+                1.21.4
+            </p>
+            <p style="margin-top: 10px; font-size: 0.8rem">
+                <a href="#">Status</a> • <a href="#">Commands</a> •
+                <a href="#">Documentation</a>
+            </p>
+            <p style="margin-top: 20px; font-size: 0.7rem">
+                ⚡ Server IP:
+                <strong>Tandooori_Gamer.aternos.me:41020</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Add a small script for dynamic updates (optional) -->
+    <script>
+        // Simple animation for the movement grid
+        setInterval(() => {
+            const cells = document.querySelectorAll(".grid-cell");
+            cells.forEach((cell) => cell.classList.remove("active"));
+
+            // Random cell becomes active (simulating bot movement)
+            const randomIndex = Math.floor(Math.random() * cells.length);
+            if (cells[randomIndex]) {
+                cells[randomIndex].classList.add("active");
+            }
+        }, 2000);
+
+        // Update the time since bot started (simulated)
+        setInterval(() => {
+            const statValues = document.querySelectorAll(".stat-value");
+            // This would be dynamic in a real implementation
+        }, 1000);
+    </script>
+</body>
+
+</html>
